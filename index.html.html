@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ბიტი და ალგორითმი</title>
+<meta name="claude:search" content="ანიმირებული საგანმანათლებლო თამაში ალგორითმზე, კოდირებასა და პროგრამირებაზე მე-5 და მე-6 კლასისთვის. მოსწავლე ალაგებს ნაბიჯებს, რობოტ ბიტს ბადეზე ატარებს, იყენებს ციკლს და შეცდომას ასწორებს.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f6ff;--card:#fff;--ink:#17324d;--acc:#6b3fd4;--sun:#ffc533;--floor:#cfe9d9;--wall:#8a5a44;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101d33;--card:#1b2d4a;--ink:#eef5ff;--acc:#a98bff;--floor:#24483f;--wall:#c58a6b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101d33;--card:#1b2d4a;--ink:#eef5ff;--acc:#a98bff;--floor:#24483f;--wall:#c58a6b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Georgian',sans-serif;line-height:1.5}
+main{max-width:640px;margin:auto;padding:12px;text-align:center}
+h1{font-size:1.25rem;margin:6px 0;font-weight:900}
+.dots i{display:inline-block;width:34px;height:8px;border-radius:4px;margin:3px;background:var(--card)}.dots i.on{background:var(--acc)}
+.cast{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;margin-top:6px}
+.who{position:relative;padding-top:104px}
+.who svg{width:100%;max-width:130px;height:140px;overflow:visible}
+.say{position:absolute;bottom:146px;left:0;right:0;margin:0 3px;background:var(--card);border:3px solid var(--acc);border-radius:16px;padding:5px;font-size:.78rem;opacity:0;transform:scale(.6);transition:.25s}
+.say:after{content:'';position:absolute;left:45%;bottom:-10px;border:7px solid transparent;border-bottom:0;border-top-color:var(--acc)}
+.say.on{opacity:1;transform:none}
+.eye{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.talk .mouth{animation:talk .25s infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes talk{to{transform:scaleY(2.4)}}
+.body{animation:float 2.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.joy .body{animation:jump .45s 4}
+@keyframes jump{50%{transform:translateY(-20px)}}
+.confused .body{animation:shake .4s 4}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.body{transform-origin:50% 90%}
+.f{display:none}.happy .fh,.confused .fc,.joy .fj{display:inline}
+.panel{background:var(--card);border-radius:20px;padding:12px;margin-top:10px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:9px 14px;margin:3px;background:var(--acc);color:var(--card);cursor:pointer}
+button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.alt{background:var(--sun);color:#17324d}
+#board{position:relative;width:min(100%,330px);aspect-ratio:1;margin:8px auto;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
+.cell{background:var(--floor);border:2px solid var(--card);border-radius:8px;display:grid;place-items:center;font-size:1.6rem}
+.cell.w{background:var(--wall)}
+#bot{position:absolute;width:20%;height:20%;transition:left .4s,top .4s}
+#bot svg{width:100%;height:100%;overflow:visible}
+#prog{min-height:52px;border:3px dashed var(--acc);border-radius:12px;padding:3px}
+#prog button{min-width:42px;background:var(--bg);color:var(--ink);border:2px solid var(--acc)}
+#prog button.now{background:var(--sun);color:#17324d}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<div class="dots" id="dots"></div>
+<div class="cast" id="cast"></div>
+<div class="panel" id="panel"></div>
+<button id="next" disabled>შემდეგი</button>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+function kid(girl){
+ const hair=girl?'#8a3b12':'#2b2b35',shirt=girl?'#ff5d8f':'#2f8cff';
+ return `<svg viewBox="0 0 100 140"><g class="body">
+ ${girl?`<circle cx="17" cy="55" r="14" fill="${hair}"/><circle cx="83" cy="55" r="14" fill="${hair}"/>`:''}
+ <path d="M36 112v24M64 112v24" stroke="#345" stroke-width="11" stroke-linecap="round"/>
+ <path d="M25 80L10 103M75 80l15 23" stroke="#f2bd94" stroke-width="9" stroke-linecap="round"/>
+ <path d="M28 72h44l8 45H20z" fill="${shirt}"/>
+ <circle cx="50" cy="44" r="33" fill="#f8c9a0"/>
+ <path d="${girl?'M17 45Q15 6 50 8Q87 6 83 45Q68 20 50 24Q30 20 17 45':'M18 36Q20 4 52 9L60 2L64 12Q86 18 82 38Q55 20 18 36'}" fill="${hair}"/>
+ ${girl?'<path d="M62 12l14-7v15z" fill="#ffc533"/>':''}
+ <g fill="#223"><circle class="eye" cx="38" cy="46" r="5"/><circle class="eye" cx="62" cy="46" r="5"/></g>
+ <ellipse class="mouth" cx="50" cy="62" rx="8" ry="3" fill="#a3324a"/></g></svg>`}
+function robot(){return `<svg viewBox="0 0 100 110"><g class="body">
+ <path d="M50 22V8" stroke="#667" stroke-width="4"/><circle cx="50" cy="8" r="6" fill="#ffc533"/>
+ <rect x="14" y="20" width="72" height="54" rx="20" fill="#35c9b0"/>
+ <rect x="23" y="30" width="54" height="34" rx="12" fill="#14283f"/>
+ <g class="f fh" fill="#7ff"><circle class="eye" cx="38" cy="45" r="7"/><circle class="eye" cx="62" cy="45" r="7"/><path d="M42 56q8 6 16 0" stroke="#7ff" stroke-width="3" fill="none"/></g>
+ <g class="f fc" fill="#ffc533"><circle cx="38" cy="45" r="9"/><circle cx="62" cy="48" r="4"/><path d="M40 59l5-4 5 4 5-4 5 4" stroke="#ffc533" stroke-width="3" fill="none"/></g>
+ <g class="f fj" stroke="#7ff" stroke-width="5" fill="none"><path d="M30 47l8-9 8 9M54 47l8-9 8 9M40 54q10 12 20 0"/></g>
+ <rect x="28" y="76" width="44" height="22" rx="8" fill="#2aa893"/><circle cx="32" cy="102" r="8" fill="#345"/><circle cx="68" cy="102" r="8" fill="#345"/></g></svg>`}
+
+const names={n:'ნინო',k:'ნიკა',b:'ბიტი'};
+$('cast').innerHTML=[['n',kid(true)],['b',robot()],['k',kid(false)]].map(([id,s])=>`<div class="who" id="${id}"><div class="say" aria-live="polite"></div>${s}<b>${names[id]}</b></div>`).join('');
+let stage=0,gen=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let talkT;
+function say(id,text){
+ clearTimeout(talkT);
+ ['n','k','b'].forEach(x=>{$(x).querySelector('.say').classList.remove('on');$(x).classList.remove('talk')});
+ const s=$(id).querySelector('.say');s.textContent=text;s.classList.add('on');$(id).classList.add('talk');
+ talkT=setTimeout(()=>$(id).classList.remove('talk'),1600);
+}
+function mood(m){const b=[$('b'),$('bot')].filter(Boolean);b.forEach(e=>{e.classList.remove('happy','confused','joy');void e.offsetWidth;e.classList.add(m)})}
+function win(){$('next').disabled=false;mood('joy');['n','k'].forEach(i=>{$(i).classList.remove('joy');void $(i).offsetWidth;$(i).classList.add('joy')})}
+
+// 1: პრობლემა
+async function intro(){
+ const g=gen;
+ $('panel').innerHTML='<p>ბიტს ბატარეა 🔋 სჭირდება. ნახე, რას ეუბნებიან მეგობრები.</p><p><b>კოდირება</b> ისაა, როცა ინფორმაციას სხვა ნიშნებით ან სიმბოლოებით გადმოვცემთ. საიდუმლო აგენტი ასოებს ციფრებით ცვლის: ა=1, ბ=2.</p><p>შუქნიშანიც ფერების ენით გვესაუბრება:<br>🔴 გაჩერდი 🟡 მოემზადე 🟢 იარე</p><button class="alt" id="again" disabled>თავიდან ნახვა</button>';
+ $('again').onclick=()=>show(0);
+ const lines=[['n','ნახე, ბიტს ენერგია ეწურება!'],['k','ბიტ, მოიტანე ბატარეა!'],['b','ბიპ… ვერ გავიგე. სად წავიდე?','confused'],['k','აი, იქით! ჩქარა!'],['b','„იქით“ რამდენი ნაბიჯია? ვტრიალებ…','confused'],['n','ნიკა, ბიტს ზუსტი ნაბიჯები სჭირდება, რიგრიგობით.'],['k','მაშინ, ჯერ ვისწავლოთ, როგორ შევადგინოთ გეგმა!','happy']];
+ for(const [w,t,m] of lines){if(g!==gen)return;say(w,t);mood(m||'happy');await wait(2600)}
+ if(g!==gen)return;$('again').disabled=false;win();
+}
+// 2: თანმიმდევრობა
+function order(){
+ const steps=['ჩავასხა წყალი და ავადუღო ჩაიდანი','მოვათავსო ჩაის პაკეტი ჭიქაში','დავამატო ჭიქაში მდუღარე წყალი','ჩავყარო შაქარი და კარგად ავურიო'];
+ let at=0;
+ say('n','მოდი, გემრიელი ჩაი მოვამზადოთ!');
+ $('panel').innerHTML='<p>დააჭირე ნაბიჯებს სწორი თანმიმდევრობით.</p><div id="opts"></div><ol id="done" style="text-align:left"></ol>';
+ [2,0,3,1].forEach(i=>{
+  const b=document.createElement('button');b.textContent=steps[i];
+  b.onclick=()=>{
+   if(i!==at){mood('confused');say('b','ბიპ! ჯერ სხვა რამე უნდა გავაკეთო.');return}
+   b.remove();$('done').insertAdjacentHTML('beforeend',`<li>${steps[i]}</li>`);at++;mood('happy');
+   if(at<4){say('b','სწორია! შემდეგი?');return}
+   win();say('n','გამოგვივიდა! ეს ალგორითმია.');
+   $('panel').insertAdjacentHTML('beforeend','<p>სანამ კოდს დაწერ, ჯერ გეგმა უნდა გქონდეს, თუ რის გაკეთებას აპირებ. ამ ნაბიჯ-ნაბიჯ გეგმას <b>ალგორითმი</b> ჰქვია.</p><p><b>პროგრამირება</b> არის კომპიუტერისთვის ან რობოტისთვის გასაგები წესებისა და გეგმის (ალგორითმის) შექმნა, რათა მან ჩვენი დავალება გაიგოს და შეასრულოს. ვინც ამ გეგმას ადგენს, <b>პროგრამისტი</b> ჰქვია.</p>');
+  };$('opts').append(b)});
+}
+// 3 და 4: ბადე
+const D={U:['⬆️',0,-1],D:['⬇️',0,1],L:['⬅️',-1,0],R:['➡️',1,0]};
+const levels=[
+ {s:[0,4],e:[3,4],w:[]},
+ {s:[0,4],e:[2,2],w:[[1,4],[1,3]]},
+ {s:[0,0],e:[4,4],w:[[1,0],[1,1],[1,2],[3,4],[3,3],[3,2]]},
+ {s:[0,4],e:[4,0],w:[[0,3],[1,2],[2,1],[3,0]],max:2},
+ {s:[0,3],e:[4,1],w:[[1,2],[3,3],[3,1]],max:3}];
+const bug={s:[0,3],e:[3,1],w:[[1,2],[3,3]]};
+let L,prog,busy,lvl,debug,times;
+function game(isDebug){
+ debug=isDebug;lvl=0;
+ $('panel').innerHTML=`<p id="task"></p><div id="board"></div><div id="prog" aria-label="პროგრამა"></div><div id="pad"></div><button id="rep" hidden></button><button class="alt" id="run">▶ გაშვება</button><button id="clear">${debug?'საწყისი კოდი':'გასუფთავება'}</button><button id="lv" hidden>შემდეგი დონე</button>`;
+ if(!debug)for(const k in D){const b=document.createElement('button');b.textContent=D[k][0];b.setAttribute('aria-label',k);b.onclick=()=>{if(busy)return;if(prog.length<(L.max||20)){prog.push(k);draw()}else say('b',L.max?'ციკლში მეტი ისარი არ ეტევა!':'პროგრამა სავსეა!')};$('pad').append(b)}
+ $('run').onclick=run;
+ $('rep').onclick=()=>{if(!busy){times=times<5?times+1:2;showRep()}};
+ $('clear').onclick=()=>{if(!busy){reset();place(L.s);mood('happy')}};
+ $('lv').onclick=()=>{lvl++;load()};
+ load();
+}
+function showRep(){$('rep').textContent=`🔁 გაიმეორე ${times}-ჯერ`}
+function reset(){prog=debug?['R','R','U','D','R']:[];draw()}
+function load(){
+ L=debug?bug:levels[lvl];busy=false;$('lv').hidden=true;$('run').disabled=false;
+ $('task').textContent=debug?'ნიკას კოდში ერთი შეცდომაა. ჯერ გაუშვი, მერე დააჭირე არასწორ ისარს, რომ შეცვალო.':L.max?`დონე ${lvl+1}/5, ციკლი: იპოვე გამეორებადი ნაწილი. ჩადე ციკლში მაქსიმუმ ${L.max} ისარი და აირჩიე, რამდენჯერ გამეორდეს.`:`დონე ${lvl+1}/5: ააწყე ისრებით პროგრამა ბატარეამდე. ისარზე დაჭერა მას წაშლის.`;
+ times=2;showRep();$('rep').hidden=!L.max;
+ let h='';for(let y=0;y<5;y++)for(let x=0;x<5;x++){const w=L.w.some(p=>p[0]==x&&p[1]==y);h+=`<div class="cell${w?' w':''}">${x==L.e[0]&&y==L.e[1]?'🔋':''}</div>`}
+ $('board').innerHTML=h+`<div id="bot" class="happy">${robot()}</div>`;
+ place(L.s);reset();
+ say(debug?'k':'n',debug?'სწრაფად დავწერე… ბიტი კედელს ეჯახება!':L.max?'ციკლი ბრძანებებს რამდენჯერმე იმეორებს!':lvl?'ახლა კედლებს შემოუარე!':'ბიტი მხოლოდ შენს ბრძანებებს ასრულებს.');
+}
+function place(p){$('bot').style.left=p[0]*20+'%';$('bot').style.top=p[1]*20+'%'}
+function draw(){
+ $('prog').innerHTML='';
+ prog.forEach((k,i)=>{const b=document.createElement('button');b.textContent=D[k][0];b.setAttribute('aria-label',`ნაბიჯი ${i+1}: ${k}`);
+  b.onclick=()=>{if(busy)return;if(debug){const a='URDL';prog[i]=a[(a.indexOf(k)+1)%4]}else prog.splice(i,1);draw()};$('prog').append(b)});
+}
+async function run(){
+ if(busy)return;if(!prog.length){say('b','ბრძანება არ მაქვს!');mood('confused');return}
+ busy=true;$('run').disabled=true;
+ const g=gen;let p=[...L.s];place(p);mood('happy');await wait(450);
+ const cmds=L.max?Array(times).fill(prog).flat():[...prog];
+ for(let i=0;i<cmds.length;i++){
+  if(g!==gen)return;
+  const [,dx,dy]=D[cmds[i]],x=p[0]+dx,y=p[1]+dy;
+  [...$('prog').children].forEach((c,j)=>c.classList.toggle('now',j==i%prog.length));
+  if(x<0||y<0||x>4||y>4||L.w.some(q=>q[0]==x&&q[1]==y))return fail(`ბუმ! ნაბიჯი ${i+1}: იქით გზა არ არის.`);
+  p=[x,y];place(p);await wait(500);
+  if(g!==gen)return;
+  if(x==L.e[0]&&y==L.e[1]){
+   $('board').children[y*5+x].textContent='';
+   if(!debug&&lvl<levels.length-1){mood('joy');say('b','ურა! ბატარეა ავიღე!');$('lv').hidden=false;return}
+   win();say('b',debug?'შეცდომა გასწორდა! მადლობა!':'ყველა დონე გავიარეთ!');
+   if(debug)$('panel').insertAdjacentHTML('beforeend','<p>კოდში შეცდომის პოვნას და გასწორებას <b>დებაგინგი</b> ჰქვია.</p>');
+   return}
+ }
+ fail('ბრძანებები დამთავრდა, ბატარეამდე ვერ მივედი.');
+}
+function fail(t){busy=false;$('run').disabled=false;mood('confused');say('b',t)}
+function finale(){
+ say('n','შენ ნამდვილი პროგრამისტი ხარ!');
+ $('panel').innerHTML='<h2>🏆 გილოცავ!</h2><p>დღეს ისწავლე:<br><b>კოდირება</b>: ინფორმაციის სხვა სიმბოლოებით გადმოცემა.<br><b>ალგორითმი</b>: ნაბიჯ-ნაბიჯ გეგმა.<br><b>პროგრამირება</b>: კომპიუტერისთვის გასაგები გეგმის შექმნა.<br><b>ციკლი</b>: ბრძანებების გამეორება.<br><b>დებაგინგი</b>: შეცდომის პოვნა და გასწორება.</p><p><b>პროგრამული ენა</b> საიდუმლო ენაა, რომლითაც კომპიუტერს ველაპარაკებით და ვუხსნით, რა უნდა გააკეთოს.</p><p><b>დავალება:</b> დაწერე კბილების გახეხვის ალგორითმი და სთხოვე მეგობარს, ზუსტად შეასრულოს.</p>';
+ win();$('next').disabled=false;
+}
+const stages=[['რობოტი ვერ გვიგებს',intro],['რა არის ალგორითმი?',order],['დავწეროთ პროგრამა',()=>game(false)],['ვიპოვოთ შეცდომა',()=>game(true)],['ბიტი დამუხტულია',finale]];
+function show(i){
+ gen++;stage=i;busy=false;
+ $('title').textContent=stages[i][0];
+ $('dots').innerHTML=[0,1,2,3].map(n=>`<i class="${n<=i?'on':''}"></i>`).join('');
+ $('next').textContent=i==4?'თავიდან დაწყება':'შემდეგი';$('next').disabled=true;
+ ['n','k','b'].forEach(x=>$(x).classList.remove('joy','confused'));mood('happy');
+ stages[i][1]();
+}
+$('next').onclick=()=>{show((stage+1)%5);scrollTo(0,0)};
+show(0);
+</script>
+</body>
+</html>
